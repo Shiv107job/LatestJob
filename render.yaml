@@ -1,0 +1,34 @@
+# Render Blueprint — one-click deploy for Shiv's Job Search.
+# Create a new repo from this project, then in Render: New → Blueprint → select this file.
+# Render will create a web service + a managed PostgreSQL database.
+# The in-process APScheduler runs inside the web service (persistent, not serverless).
+services:
+  - type: web
+    name: shivs-job-search
+    runtime: python
+    plan: starter            # upgrade to standard for production
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        sync: false           # set manually in Render dashboard (generate a long random string)
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shivs-db
+          property: connectionString
+      - key: SCHEDULER_INTERVAL_SECONDS
+        value: 60
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: GREENHOUSE_BOARDS
+        value: airbnb,stripe,figma,doordash,coinbase,datadog,cloudflare,plaid
+      - key: LEVER_BOARDS
+        value: lever,figma,notion
+    autoDeploy: true
+
+databases:
+  - name: shivs-db
+    plan: starter             # managed PostgreSQL with daily backups

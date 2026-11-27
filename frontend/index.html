@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shiv's Job Search</title>
+<style>
+  :root{
+    --bg:#0d1117;--bg-2:#0f141c;--surface:#161b22;--surface-2:#1a2030;
+    --border:#2a313c;--border-2:#1f2630;
+    --text:#e6edf3;--muted:#8b949e;--dim:#5c6470;
+    --purple:#a78bfa;--purple-2:#8b5cf6;--purple-soft:rgba(139,92,246,.14);
+    --green:#3fb950;--green-soft:rgba(63,185,80,.14);
+    --orange:#e3b341;--orange-soft:rgba(227,179,65,.14);
+    --red:#f85149;--red-soft:rgba(248,81,73,.14);
+    --blue:#58a6ff;--sidebar-w:232px;--radius:12px;--radius-sm:8px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a313c;border-radius:8px}
+  a{color:inherit;text-decoration:none}
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-2);border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:40}
+  .brand{padding:18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-2)}
+  .brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--purple-2),#6366f1);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:17px;box-shadow:0 4px 14px rgba(139,92,246,.4)}
+  .brand-text b{display:block;font-size:14px;line-height:1.2}.brand-text span{font-size:11px;color:var(--muted)}
+  .nav{padding:10px;flex:1;overflow-y:auto}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);color:var(--muted);font-size:14px;font-weight:500;width:100%;text-align:left;margin-bottom:2px}
+  .nav-item:hover{background:var(--surface);color:var(--text)}.nav-item.active{background:var(--purple-soft);color:var(--purple)}
+  .nav-item svg{width:19px;height:19px;flex-shrink:0}
+  .nav-foot{padding:12px 16px;border-top:1px solid var(--border-2);font-size:11px;color:var(--dim)}
+  .main{flex:1;margin-left:var(--sidebar-w);min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(13,17,23,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .topbar .page-name{font-size:16px;font-weight:700}.topbar .spacer{flex:1}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;cursor:pointer}
+  .content{padding:22px;max-width:1180px;width:100%}
+  .menu-btn{display:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+  .menu-btn svg{width:18px;height:18px}
+  /* auth gate */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 20%,rgba(139,92,246,.08),transparent 50%),var(--bg)}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .auth-card .logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .auth-card h1{font-size:22px;margin:6px 0 4px}.auth-card p{color:var(--muted);font-size:13px;margin:0 0 22px}
+  .tabs{display:flex;gap:4px;background:var(--bg-2);border-radius:10px;padding:4px;margin-bottom:18px}
+  .tabs button{flex:1;padding:9px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted)}
+  .tabs button.active{background:var(--purple-2);color:#fff}
+  .field{margin-bottom:14px}.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+  .field input,.field select,.field textarea{width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--text);outline:none}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid transparent}
+  .btn svg{width:15px;height:15px}
+  .btn-primary{background:var(--purple-2);color:#fff}.btn-primary:hover{background:var(--purple)}.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--text)}.btn-ghost:hover{border-color:var(--dim)}
+  .btn-sm{padding:6px 11px;font-size:12px}
+  .auth-err{color:var(--red);font-size:12.5px;margin-top:10px;min-height:18px}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .stat-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}.stat-ico svg{width:18px;height:18px}
+  .stat-val{font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1}.stat-lbl{font-size:12.5px;color:var(--muted);margin-top:5px}
+  /* automation */
+  .auto-card{background:linear-gradient(135deg,rgba(139,92,246,.10),rgba(99,102,241,.04));border:1px solid rgba(139,92,246,.28);border-radius:var(--radius);padding:18px 20px;margin-bottom:20px}
+  .auto-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.auto-title{font-weight:700;font-size:15px}.auto-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .toggle{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:30px;padding:5px 5px 5px 14px}
+  .toggle-label{font-size:13px;font-weight:600}
+  .switch{position:relative;width:46px;height:26px;background:var(--border);border-radius:30px;transition:.2s;cursor:pointer}.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+  .switch.on{background:var(--purple-2)}.switch.on::after{left:23px}
+  .modes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .mode{flex:1;min-width:170px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;text-align:left}
+  .mode:hover{border-color:var(--dim)}.mode.sel{border-color:var(--purple);background:var(--purple-soft)}
+  .mode-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}.mode-dot{width:11px;height:11px;border-radius:50%;background:var(--dim)}.mode.sel .mode-dot{background:var(--purple)}
+  .mode-name{font-weight:700;font-size:13.5px}.mode-desc{font-size:12px;color:var(--muted);line-height:1.4}
+  .auto-meta{font-size:12px;color:var(--muted);margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,185,80,.5)}70%{box-shadow:0 0 0 7px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
+  /* panels */
+  .grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border-2)}.panel-head h3{margin:0;font-size:14px;font-weight:700}.panel-head .spacer{flex:1}
+  .panel-head .tag{font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:20px}
+  .panel-body{padding:8px}
+  .job-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);flex-wrap:wrap}.job-row:hover{background:var(--surface-2)}
+  .co-logo{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0}
+  .job-main{flex:1;min-width:150px}.job-title{font-weight:600;font-size:14px}.job-co{font-size:12.5px;color:var(--muted)}.job-meta{font-size:12px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;margin-top:3px}
+  .match{display:flex;flex-direction:column;align-items:center;min-width:48px}.match-pct{font-weight:800;font-size:16px}.match-bar{width:46px;height:4px;background:var(--border);border-radius:4px;margin-top:4px;overflow:hidden}.match-bar i{display:block;height:100%;background:var(--purple)}
+  .pill{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .feed-item{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border-2)}.feed-item:last-child{border-bottom:none}
+  .feed-ico{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.feed-ico svg{width:14px;height:14px}
+  .feed-txt{font-size:12.5px;line-height:1.45}.feed-time{font-size:11px;color:var(--dim);margin-top:2px}
+  .prog-row{padding:10px 12px}.prog-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.prog-top b{font-weight:600}.prog-top span{color:var(--muted)}
+  .prog-bar{height:7px;background:var(--border);border-radius:6px;overflow:hidden}.prog-bar i{display:block;height:100%;border-radius:6px}
+  /* find jobs */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 11px;flex:1;min-width:180px}
+  .search-box input{background:none;border:none;outline:none;color:var(--text);font-size:13px;width:100%}
+  .search-box svg{width:15px;height:15px;color:var(--dim)}
+  .select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;color:var(--text);outline:none}
+  .job-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .job-card-top{display:flex;gap:12px;margin-bottom:12px}.job-card .co-logo{width:44px;height:44px;font-size:17px}
+  .job-card .job-main{flex:1}.job-card .job-title{font-size:15px;margin-bottom:2px}.job-card .job-meta{margin-top:4px}
+  .job-card-foot{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+  .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
+  /* kanban */
+  .kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .kanban-col{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;min-height:200px}
+  .kanban-h{padding:12px 14px;border-bottom:1px solid var(--border-2);display:flex;align-items:center;gap:8px}
+  .kanban-h .dot{width:9px;height:9px;border-radius:50%}.kanban-h b{font-size:13px;font-weight:700}
+  .kanban-h .cnt{margin-left:auto;font-size:11px;color:var(--muted);background:var(--surface);padding:1px 8px;border-radius:20px}
+  .kanban-body{padding:8px;flex:1;display:flex;flex-direction:column;gap:8px}
+  .kanban-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 12px}
+  .kanban-card .kc-co{font-size:11.5px;color:var(--muted);margin-bottom:3px}.kanban-card .kc-title{font-size:13px;font-weight:600;line-height:1.35}
+  .kanban-card .kc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--dim)}
+  .status-select{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11.5px;padding:4px 7px;outline:none}
+  /* resume */
+  .resume-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .resume-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .resume-file{display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:14px}
+  .file-ico{width:42px;height:42px;border-radius:9px;background:var(--purple-soft);color:var(--purple);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .file-name{font-weight:600;font-size:14px}.file-meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .skill-chips{display:flex;flex-wrap:wrap;gap:7px}.chip{font-size:12px;padding:5px 11px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border)}
+  .chip.miss{color:var(--orange);border-color:rgba(227,179,65,.3);background:var(--orange-soft)}
+  .pref-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-2);font-size:13px}.pref-row:last-child{border-bottom:none}.pref-row span{color:var(--muted)}.pref-row b{font-weight:600}
+  /* settings */
+  .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .set-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .set-card h3{margin:0 0 4px;font-size:14px;font-weight:700}.set-card .sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .range-row{display:flex;align-items:center;gap:12px}.range-row input[type=range]{flex:1;accent-color:var(--purple)}
+  .range-val{font-weight:700;font-size:14px;min-width:48px;text-align:right;color:var(--purple)}
+  details.adv{margin-top:14px;border-top:1px solid var(--border-2);padding-top:14px}
+  details.adv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
+  details.adv summary::-webkit-details-marker{display:none}details.adv summary svg{width:14px;height:14px;transition:.2s}details.adv[open] summary svg{transform:rotate(90deg)}
+  /* toast */
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{border-color:var(--red);color:#ffb4b0}
+  .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* responsive */
+  @media(max-width:1024px){.cards{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.job-cards{grid-template-columns:1fr}.resume-grid,.set-grid{grid-template-columns:1fr}.kanban{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:768px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:flex}.content{padding:16px 14px 80px;max-width:100%}}
+  @media(max-width:560px){.cards{grid-template-columns:1fr}.modes .mode{min-width:100%}.kanban{grid-template-columns:1fr}}
+  .page{display:none}.page.active{display:block}.bottom-nav{display:none}
+  @media(max-width:768px){.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(15,20,28,.95);backdrop-filter:blur(10px);border-top:1px solid var(--border);z-index:50;justify-content:space-around;padding:6px 4px}.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;color:var(--muted);font-size:10.5px;font-weight:600;border-radius:8px;flex:1}.bottom-nav button.active{color:var(--purple)}.bottom-nav svg{width:20px;height:20px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============================================================
+   Shiv's Job Search — SPA client (talks to FastAPI backend)
+   ============================================================ */
+const API = '/api/v1';
+let TOKEN = localStorage.getItem('sjs_token') || null;
+let USER = JSON.parse(localStorage.getItem('sjs_user') || 'null');
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const esc = s => String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function api(path, opts={}){
+  const headers = {...(opts.headers||{})};
+  if(!(opts.body instanceof FormData)) headers['Content-Type']='application/json';
+  if(TOKEN) headers['Authorization']='Bearer '+TOKEN;
+  const r = await fetch(API+path, {...opts, headers});
+  if(r.status===204) return null;
+  const txt = await r.text();
+  let data = txt? JSON.parse(txt): null;
+  if(!r.ok){ const msg = (data&&data.detail)||(data&&data.error)||('Request failed ('+r.status+')'); throw new Error(msg); }
+  return data;
+}
+function toast(msg,isErr=false){
+  const t=$('#toast'); t.textContent=msg; t.className='toast show'+(isErr?' err':'');
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.className='toast',2800);
+}
+function timeAgo(iso){
+  if(!iso) return '';
+  const d=new Date(iso), now=new Date(); const s=(now-d)/1000;
+  if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago';
+}
+function coColor(name){ if(!name) return '#8b5cf6'; const colors=['#6366f1','#0ea5e9','#f59e0b','#ec4899','#10b981','#8b5cf6','#ef4444','#14b8a6']; let h=0; for(const c of name) h+=c.charCodeAt(0); return colors[h%colors.length]; }
+function matchColor(m){ return m>=85?'var(--green)':m>=70?'var(--purple)':'var(--orange)'; }
+
+/* ---------- AUTH GATE ---------- */
+function renderAuth(){
+  $('#root').innerHTML = `
+    <div class="auth-wrap"><div class="auth-card">
+      <div class="logo"><div class="brand-mark">S</div><div><b>Shiv's Job Search</b><div style="font-size:11px;color:var(--muted)">Find · Match · Apply</div></div></div>
+      <div class="tabs"><button id="tabLogin" class="active">Log in</button><button id="tabReg">Sign up</button></div>
+      <h1 id="authTitle">Welcome back</h1><p id="authSub">Log in to continue your job search.</p>
+      <form id="authForm">
+        <div class="field" id="nameField" style="display:none"><label>Full name</label><input id="afName" placeholder="Shiv Acharya"></div>
+        <div class="field"><label>Email</label><input id="afEmail" type="email" placeholder="you@example.com" required></div>
+        <div class="field"><label>Password</label><input id="afPass" type="password" placeholder="••••••••" required minlength="6"></div>
+        <button class="btn btn-primary" id="authBtn" style="width:100%">Log in</button>
+        <div class="auth-err" id="authErr"></div>
+      </form>
+    </div></div>`;
+  let mode='login';
+  const sw=(m)=>{ mode=m; $('#tabLogin').classList.toggle('active',m==='login'); $('#tabReg').classList.toggle('active',m==='register');
+    $('#authTitle').textContent=m==='login'?'Welcome back':'Create your account';
+    $('#authSub').textContent=m==='login'?'Log in to continue your job search.':'Start discovering real U.S. jobs in minutes.';
+    $('#nameField').style.display=m==='register'?'block':'none';
+    $('#authBtn').textContent=m==='login'?'Log in':'Create account'; };
+  $('#tabLogin').onclick=()=>sw('login'); $('#tabReg').onclick=()=>sw('register');
+  $('#authForm').onsubmit=async(e)=>{ e.preventDefault();
+    const btn=$('#authBtn'); const orig=btn.textContent; btn.innerHTML='<span class="spinner"></span> '+(mode==='login'?'Logging in…':'Creating…'); btn.disabled=true;
+    $('#authErr').textContent='';
+    try{
+      const body={email:$('#afEmail').value, password:$('#afPass').value};
+      if(mode==='register') body.full_name=$('#afName').value||undefined;
+      const r=await api('/auth/'+mode,{method:'POST',body:JSON.stringify(body)});
+      TOKEN=r.access_token; USER=r.user; localStorage.setItem('sjs_token',TOKEN); localStorage.setItem('sjs_user',JSON.stringify(USER));
+      renderApp();
+    }catch(err){ $('#authErr').textContent=err.message; }
+    btn.textContent=orig; btn.disabled=false;
+  };
+}
+
+/* ---------- MAIN APP SHELL ---------- */
+const PAGES={dashboard:'Dashboard',jobs:'Find Jobs',applications:'Applications',resume:'Resume',settings:'Settings'};
+const ICONS={
+  dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  jobs:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  applications:'<path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/><rect x="9" y="3" width="6" height="8" rx="1"/>',
+  resume:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+function svg(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS[name]}</svg>`}
+
+function renderApp(){
+  $('#root').innerHTML = `
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand"><div class="brand-mark">S</div><div class="brand-text"><b>Shiv's Job Search</b><span>Find · Match · Apply</span></div></div>
+        <nav class="nav" id="nav">
+          ${Object.keys(PAGES).map(p=>`<button class="nav-item ${p==='dashboard'?'active':''}" data-page="${p}">${svg(p)} ${PAGES[p]}</button>`).join('')}
+        </nav>
+        <div class="nav-foot">Created by <b>Shiv Acharya</b><br>v1.0 · <a href="#" id="logoutLink" style="color:var(--purple)">Log out</a></div>
+      </aside>
+      <div class="main">
+        <header class="topbar">
+          <button class="menu-btn" id="menuBtn">${svg('dashboard').replace(ICONS.dashboard,'<path d="M3 12h18M3 6h18M3 18h18"/>')}</button>
+          <div class="page-name" id="pageName">Dashboard</div>
+          <div class="spacer"></div>
+          <div class="avatar" id="avatar" title="${esc(USER?.email||'')}">${(USER?.full_name||USER?.email||'U')[0].toUpperCase()}</div>
+        </header>
+        <main class="content" id="content"></main>
+      </div>
+      <nav class="bottom-nav" id="bottomNav">
+        ${Object.keys(PAGES).slice(0,5).map(p=>`<button class="${p==='dashboard'?'active':''}" data-page="${p}">${svg(p)}<span>${PAGES[p]}</span></button>`).join('')}
+      </nav>
+    </div>`;
+  $$('.nav-item,.bottom-nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+  $('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+  $('#logoutLink').onclick=(e)=>{e.preventDefault(); TOKEN=null; USER=null; localStorage.removeItem('sjs_token'); localStorage.removeItem('sjs_user'); renderAuth();};
+  go('dashboard');
+}
+
+let currentPage='dashboard';
+function go(page){
+  currentPage=page;
+  $$('.nav-item,.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  $('#pageName').textContent=PAGES[page];
+  $('#sidebar').classList.remove('open');
+  $('#content').innerHTML='<div class="empty"><span class="spinner"></span> Loading…</div>';
+  window.scrollTo(0,0);
+  ({dashboard:loadDashboard,jobs:loadJobs,applications:loadApplications,resume:loadResume,settings:loadSettings}[page])().catch(err=>{
+    $('#content').innerHTML=`<div class="empty" style="color:var(--red)">Failed to load: ${esc(err.message)}</div>`;
+  });
+}
+
+/* ---------- DASHBOARD ---------- */
+async function loadDashboard(){
+  const [ov, activity] = await Promise.all([api('/analytics/overview'), api('/activity?limit=8')]);
+  let jobs=[];
+  try{ jobs = await api('/jobs?limit=5'); }catch(e){}
+  let auto={automation_on:false,mode:'search',last_run_at:null,next_run_in_seconds:60,sources_healthy:0,sources_total:0};
+  try{ auto = await api('/automation/status'); }catch(e){}
+  const feedColors={discovery:['var(--purple-soft)','var(--purple)'],application:['var(--green-soft)','var(--green)'],error:['var(--red-soft)','var(--red)']};
+  $('#content').innerHTML = `
+    <div class="auto-card">
+      <div class="auto-head">
+        <div><div class="auto-title">Job Search Automation</div><div class="auto-sub">When ON, searches eligible sources every 60s (real Greenhouse, Lever &amp; SmartRecruiters boards; per-source rate limits respected).</div></div>
+        <div class="spacer"></div>
+        <div class="toggle"><span class="toggle-label" id="autoLabel">${auto.automation_on?'ON':'OFF'}</span><div class="switch ${auto.automation_on?'on':''}" id="autoSwitch"></div></div>
+      </div>
+      <div class="modes" id="modes">
+        <button class="mode ${auto.mode==='search'?'sel':''}" data-mode="search"><div class="mode-top"><span class="mode-dot"></span><span class="mode-name">Search Only</span></div><div class="mode-desc">Discover and match jobs. Nothing is applied for you.</div></button>
+        <button class="mode ${auto.mode==='review'?'sel':''}" data-mode="review"><div class="mode-top"><span class="mode-dot"></span><span class="mode-name">Review Before Apply</span></div><div class="mode-desc">Prepares applications and waits for your approval.</div></button>
+        <button class="mode ${auto.mode==='auto'?'sel':''}" data-mode="auto"><div class="mode-top"><span class="mode-dot"></span><span class="mode-name">Auto-Apply</span></div><div class="mode-desc">Applies automatically within your limits &amp; verified links.</div></button>
+      </div>
+      <div class="auto-meta"><span class="live-dot" id="liveDot" style="display:${auto.automation_on?'inline-block':'none'}"></span><span id="autoStatus">${auto.automation_on?`Running · next search in ~${auto.next_run_in_seconds||60}s · ${auto.sources_healthy}/${auto.sources_total} sources healthy`:'Search is off. Turn it on to start discovering jobs.'}</span></div>
+    </div>
+    <div class="cards">
+      <div class="stat"><div class="stat-ico" style="background:var(--purple-soft);color:var(--purple)">${svg('jobs')}</div><div class="stat-val">${ov.new_jobs_today}</div><div class="stat-lbl">New jobs found today</div></div>
+      <div class="stat"><div class="stat-ico" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div><div class="stat-val">${ov.matching_jobs}</div><div class="stat-lbl">Jobs matching my resume</div></div>
+      <div class="stat"><div class="stat-ico" style="background:rgba(88,166,255,.14);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div><div class="stat-val">${ov.applications_submitted}</div><div class="stat-lbl">Applications submitted</div></div>
+      <div class="stat"><div class="stat-ico" style="background:var(--orange-soft);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></div><div class="stat-val">${ov.interviews}</div><div class="stat-lbl">Interviews received</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel"><div class="panel-head"><h3>Recent job opportunities</h3><div class="spacer"></div><span class="tag">real data</span></div><div class="panel-body" id="recentJobs"></div></div>
+      <div class="panel"><div class="panel-head"><h3>Application progress</h3><div class="spacer"></div><span class="tag">live</span></div><div class="panel-body">
+        ${[["Saved",ov.funnel.saved||0,"var(--muted)"],["Ready to Apply",ov.funnel.ready||0,"var(--purple)"],["Applied",ov.funnel.applied||0,"var(--blue)"],["Interview",ov.funnel.interview||0,"var(--green)"],["Rejected",ov.funnel.rejected||0,"var(--red)"]].map(r=>`<div class="prog-row"><div class="prog-top"><b>${r[0]}</b><span>${r[1]}</span></div><div class="prog-bar"><i style="width:${Math.min(100,r[1]*20)}%;background:${r[2]}"></i></div></div>`).join('')}
+      </div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Activity feed</h3><div class="spacer"></div><span class="tag">live</span></div><div id="activityFeed"></div></div>
+    <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Source coverage</h3><div class="spacer"></div><span class="tag" id="covTag">real data</span></div><div id="sourceCoverage" style="padding:14px 16px"></div></div>`;
+  // recent jobs
+  $('#recentJobs').innerHTML = jobs.length? jobs.map(j=>jobRowHTML(j)).join('') : '<div class="empty">No jobs yet. Turn on automation or visit Find Jobs.</div>';
+  // activity
+  $('#activityFeed').innerHTML = activity.length? activity.map(e=>{
+    const [bg,fg]=feedColors[e.event_type]||feedColors.discovery;
+    return `<div class="feed-item"><div class="feed-ico" style="background:${bg};color:${fg}">${svg('applications')}</div><div><div class="feed-txt">${esc(e.message)}</div><div class="feed-time">${timeAgo(e.created_at)}</div></div></div>`;
+  }).join('') : '<div class="empty">No activity yet.</div>';
+  // source coverage (honest, real)
+  let cov=null;
+  try{ cov=await api('/sources/coverage'); }catch(e){}
+  if(cov){
+    const healthColor={healthy:'var(--green)',degraded:'var(--orange)',down:'var(--red)',needs_auth:'var(--muted)',unknown:'var(--dim)'};
+    $('#sourceCoverage').innerHTML = `
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px">
+        <div><div style="font-size:22px;font-weight:800">${cov.total_registered}</div><div style="font-size:11.5px;color:var(--muted)">total registered</div></div>
+        <div><div style="font-size:22px;font-weight:800;color:var(--green)">${cov.healthy}</div><div style="font-size:11.5px;color:var(--muted)">healthy</div></div>
+        <div><div style="font-size:22px;font-weight:800;color:var(--orange)">${cov.degraded}</div><div style="font-size:11.5px;color:var(--muted)">degraded</div></div>
+        <div><div style="font-size:22px;font-weight:800;color:var(--muted)">${cov.needs_auth}</div><div style="font-size:11.5px;color:var(--muted)">need auth</div></div>
+        <div><div style="font-size:22px;font-weight:800;color:var(--blue)">${cov.searched_today}</div><div style="font-size:11.5px;color:var(--muted)">searched today</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:var(--bg-2);border-radius:7px">${esc(cov.coverage_note)}</div>
+      <div style="max-height:260px;overflow-y:auto">
+        ${cov.sources.filter(s=>s.health_status!=='needs_auth').map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border-2)"><span class="pill" style="background:${healthColor[s.health_status]||'var(--dim)'}22;color:${healthColor[s.health_status]||'var(--dim)'};font-size:10px;text-transform:capitalize">${s.health_status}</span><span style="flex:1;font-size:12.5px">${esc(s.source_name)}</span><span style="font-size:11.5px;color:var(--muted)">${s.jobs_discovered} jobs</span><span style="font-size:10.5px;color:var(--dim)">${s.last_successful_run?timeAgo(s.last_successful_run):'—'}</span></div>`).join('')}
+      </div>
+      ${cov.sources.filter(s=>s.health_status==='needs_auth').length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">Sources requiring authorization (${cov.sources.filter(s=>s.health_status==='needs_auth').length})</summary><div style="margin-top:8px">${cov.sources.filter(s=>s.health_status==='needs_auth').map(s=>`<div style="font-size:11.5px;color:var(--dim);padding:3px 0">· ${esc(s.source_name)} — no public API; needs an authorized integration</div>`).join('')}</div></details>`:''}`;
+  } else { $('#sourceCoverage').innerHTML='<div class="empty">Source coverage unavailable.</div>'; }
+  // wire automation
+  $('#autoSwitch').onclick=async()=>{ const on=!$('#autoSwitch').classList.contains('on');
+    try{ const r=await api('/automation/'+(on?'start':'stop'),{method:'POST'}); updateAutoUI(r); toast(on?'Job search started — discovering real jobs every 60s':'Job search paused'); if(on) setTimeout(loadDashboard,1500);}
+    catch(e){toast(e.message,true);} };
+  $$('.mode').forEach(m=>m.onclick=async()=>{ try{ const r=await api('/automation/mode?mode='+m.dataset.mode,{method:'POST'}); updateAutoUI(r); $$('.mode').forEach(x=>x.classList.toggle('sel',x===m)); toast('Mode: '+m.querySelector('.mode-name').textContent);}catch(e){toast(e.message,true);} });
+}
+function updateAutoUI(a){ $('#autoSwitch').classList.toggle('on',a.automation_on); $('#autoLabel').textContent=a.automation_on?'ON':'OFF'; $('#liveDot').style.display=a.automation_on?'inline-block':'none';
+  $('#autoStatus').textContent=a.automation_on?`Running · next search in ~${a.next_run_in_seconds||60}s · ${a.sources_healthy}/${a.sources_total} sources healthy`:'Search is off. Turn it on to start discovering jobs.'; }
+function jobRowHTML(j){ return `<div class="job-row"><div class="co-logo" style="background:${coColor(j.company_name)}">${esc((j.company_name||'?')[0])}</div>
+  <div class="job-main"><div class="job-title">${esc(j.title)}</div><div class="job-co">${esc(j.company_name||'Unknown')}</div>
+  <div class="job-meta"><span>${esc(j.location||'')}</span>${j.workplace_type?`<span>·</span><span>${esc(j.workplace_type)}</span>`:''}<span>·</span><span>${timeAgo(j.discovered_at)}</span></div></div>
+  ${j.match_score!=null?`<div class="match"><div class="match-pct" style="color:${matchColor(j.match_score)}">${Math.round(j.match_score)}%</div><div class="match-bar"><i style="width:${j.match_score}%;background:${matchColor(j.match_score)}"></i></div></div>`:''}
+  <a class="btn btn-ghost btn-sm" href="${esc(j.direct_apply_url||j.original_url||'#')}" target="_blank" rel="noopener">Direct Apply</a></div>`; }
+
+/* ---------- FIND JOBS ---------- */
+let jobFilters={q:'',work_type:'',min_match:0,max_age_days:''};
+async function loadJobs(){
+  let jobs=[];
+  try{ const params=new URLSearchParams(); if(jobFilters.q)params.set('q',jobFilters.q); if(jobFilters.work_type)params.set('work_type',jobFilters.work_type); params.set('min_match',jobFilters.min_match); if(jobFilters.max_age_days)params.set('max_age_days',jobFilters.max_age_days); params.set('limit','100');
+    jobs=await api('/jobs?'+params.toString()); }catch(e){}
+  $('#content').innerHTML = `
+    <div class="filters">
+      <div class="search-box">${svg('jobs')}<input id="jq" placeholder="Search job title or company…" value="${esc(jobFilters.q)}"></div>
+      <select class="select" id="fWork"><option value="">All work types</option><option ${jobFilters.work_type==='remote'?'selected':''}>remote</option><option ${jobFilters.work_type==='hybrid'?'selected':''}>hybrid</option><option ${jobFilters.work_type==='on-site'?'selected':''}>on-site</option></select>
+      <select class="select" id="fMatch"><option value="0">Any match</option><option value="60" ${jobFilters.min_match==60?'selected':''}>60%+</option><option value="75" ${jobFilters.min_match==75?'selected':''}>75%+</option><option value="85" ${jobFilters.min_match==85?'selected':''}>85%+</option></select>
+      <select class="select" id="fAge"><option value="">All time</option><option value="1" ${jobFilters.max_age_days==1?'selected':''}>Last 24 hours</option><option value="3" ${jobFilters.max_age_days==3?'selected':''}>Last 3 days</option><option value="7" ${jobFilters.max_age_days==7?'selected':''}>Last 7 days</option></select>
+    </div>
+    <div class="job-cards" id="jobsGrid"></div>`;
+  const render=()=>{ const g=$('#jobsGrid');
+    g.innerHTML = jobs.length? jobs.map(j=>`
+      <div class="job-card"><div class="job-card-top"><div class="co-logo" style="background:${coColor(j.company_name)}">${esc((j.company_name||'?')[0])}</div>
+      <div class="job-main"><div class="job-title">${esc(j.title)}</div><div class="job-co">${esc(j.company_name||'Unknown')}</div>
+      <div class="job-meta"><span>${esc(j.location||'')}</span>${j.workplace_type?`<span>·</span><span>${esc(j.workplace_type)}</span>`:''}<span>·</span><span>${timeAgo(j.discovered_at)}</span></div></div>
+      ${j.match_score!=null?`<div class="match"><div class="match-pct" style="color:${matchColor(j.match_score)}">${Math.round(j.match_score)}%</div><div class="match-bar"><i style="width:${j.match_score}%;background:${matchColor(j.match_score)}"></i></div></div>`:''}</div>
+      ${j.matching_skills&&j.matching_skills.length?`<div style="font-size:11.5px;color:var(--green);margin-bottom:6px">Matches: ${j.matching_skills.slice(0,6).map(esc).join(', ')}</div>`:''}
+      ${j.missing_skills&&j.missing_skills.length?`<div style="font-size:11.5px;color:var(--orange);margin-bottom:8px">Missing: ${j.missing_skills.slice(0,5).map(esc).join(', ')}</div>`:''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        ${j.source_count>1?`<span class="pill" style="background:var(--purple-soft);color:var(--purple)" title="Same job found on ${j.source_count} sources and merged">↻ ${j.source_count} sources</span>`:''}
+        ${j.recovery_status&&j.recovery_status!=='directly_verified'?`<span class="pill" style="background:var(--orange-soft);color:var(--orange)" title="Recovered from ${esc(j.recovery_source||'alternative source')}">${esc(j.recovery_status.replace(/_/g,' '))}</span>`:''}
+        ${j.freshness_class&&j.freshness_class!=='older'?`<span class="pill" style="background:${j.freshness_class==='new_24h'?'var(--green-soft)':'rgba(88,166,255,.14)'};color:${j.freshness_class==='new_24h'?'var(--green)':'var(--blue)'}">${j.freshness_class==='new_24h'?'New (24h)':j.freshness_class==='last_7d'?'Last 7d':esc(j.freshness_class)}</span>`:''}
+        ${j.link_kind==='posting'?`<span class="pill" style="background:var(--bg);color:var(--orange)" title="Link opens the posting, not a direct application form">posting only</span>`:''}
+      </div>
+      <div class="job-card-foot">
+        <span class="pill" style="background:${j.workplace_type==='remote'?'var(--green-soft)':j.workplace_type==='hybrid'?'var(--orange-soft)':'rgba(88,166,255,.14)'};color:${j.workplace_type==='remote'?'var(--green)':j.workplace_type==='hybrid'?'var(--orange)':'var(--blue)'}">${esc(j.workplace_type||'unspecified')}</span>
+        <span class="pill" style="background:var(--bg);color:var(--muted)">${esc(j.ats_platform||j.url_status)}</span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="saveJob(${j.id})">Save</button>
+          <a class="btn btn-primary btn-sm" href="${esc(j.direct_apply_url||j.original_url||'#')}" target="_blank" rel="noopener">Direct Apply</a>
+        </div></div></div>`).join('') : '<div class="empty" style="grid-column:1/-1">No jobs match these filters yet. Try widening your search, or turn on automation to discover more.</div>';
+  };
+  render();
+  const deb=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);}};
+  $('#jq').oninput=deb(e=>{jobFilters.q=e.target.value; loadJobs();},350);
+  $('#fWork').onchange=e=>{jobFilters.work_type=e.target.value; loadJobs();};
+  $('#fMatch').onchange=e=>{jobFilters.min_match=+e.target.value; loadJobs();};
+  $('#fAge').onchange=e=>{jobFilters.max_age_days=e.target.value?+e.target.value:''; loadJobs();};
+}
+window.saveJob=async(id)=>{ try{ await api(`/jobs/${id}/queue`,{method:'POST'}); toast('Saved to your applications'); }catch(e){toast(e.message,true);} };
+
+/* ---------- APPLICATIONS ---------- */
+const STATUSES=[{key:'saved',label:'Saved',color:'#8b949e'},{key:'ready',label:'Ready to Apply',color:'#a78bfa'},{key:'applied',label:'Applied',color:'#58a6ff'},{key:'interview',label:'Interview',color:'#3fb950'},{key:'rejected',label:'Rejected',color:'#f85149'}];
+async function loadApplications(){
+  const apps=await api('/applications');
+  $('#content').innerHTML = `<div class="kanban" id="kanban"></div>`;
+  $('#kanban').innerHTML = STATUSES.map(s=>{ const items=apps.filter(a=>a.application_status===s.key);
+    return `<div class="kanban-col"><div class="kanban-h"><span class="dot" style="background:${s.color}"></span><b>${s.label}</b><span class="cnt">${items.length}</span></div>
+    <div class="kanban-body">${items.map(a=>`<div class="kanban-card"><div class="kc-co">${esc(a.company_name||'')}</div><div class="kc-title">${esc(a.job_title)}</div>
+      <div class="kc-foot"><span>${a.submitted_at?timeAgo(a.submitted_at):'—'}</span>
+      <select class="status-select" onchange="moveApp(${a.id},this.value)">${STATUSES.map(x=>`<option value="${x.key}" ${x.key===a.application_status?'selected':''}>${x.label}</option>`).join('')}</select></div></div>`).join('')||'<div style="padding:18px 10px;text-align:center;color:var(--dim);font-size:12px">No items</div>'}</div></div>`;
+  }).join('');
+}
+window.moveApp=async(id,status)=>{ try{ await api(`/applications/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}); toast('Moved to '+STATUSES.find(s=>s.key===status).label); loadApplications(); }catch(e){toast(e.message,true);} };
+
+/* ---------- RESUME ---------- */
+async function loadResume(){
+  let resumes=[]; try{ resumes=await api('/resumes'); }catch(e){}
+  const master=resumes.find(r=>r.is_master)||resumes[0];
+  $('#content').innerHTML = `
+    <div class="resume-grid">
+      <div class="resume-card">
+        <h3 style="margin:0 0 14px;font-size:15px">Current resume</h3>
+        ${master?`<div class="resume-file"><div class="file-ico">${svg('resume')}</div><div style="flex:1"><div class="file-name">${esc(master.file_name)}</div><div class="file-meta">${master.is_master?'Master resume · ':''}${master.skills.length} skills · uploaded ${timeAgo(master.created_at)}</div></div></div>`:'<div class="empty" style="margin-bottom:14px">No resume uploaded yet.</div>'}
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label class="btn btn-primary">${svg('resume')} Upload Resume<input type="file" id="fileInput" accept=".pdf,.docx,.doc,.txt" style="display:none"></label>
+        </div>
+        <div style="margin-top:18px"><div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:10px">Extracted skills (${master?.skills.length||0})</div><div class="skill-chips">${master?.skills.length?master.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join(''):'<span style="color:var(--muted);font-size:12px">Upload a resume to extract skills.</span>'}</div></div>
+      </div>
+      <div class="resume-card">
+        <h3 style="margin:0 0 4px;font-size:15px">Resume match preferences</h3><div class="sub">Used by the match engine to score every discovered job.</div>
+        <div class="pref-row"><span>Master resume</span><b>${master?esc(master.file_name):'None'}</b></div>
+        <div class="pref-row"><span>Skills detected</span><b>${master?.skills.length||0}</b></div>
+        <div class="pref-row"><span>Direct Apply</span><b>Verified links only</b></div>
+        <div class="pref-row"><span>Match scoring</span><b>Explainable (skill coverage)</b></div>
+        <div style="margin-top:14px;font-size:12px;color:var(--muted)">Adjust minimum match score and target titles in <b style="color:var(--purple);cursor:pointer" onclick="go('settings')">Settings</b>.</div>
+      </div>
+    </div>`;
+  $('#fileInput').onchange=async(e)=>{ const f=e.target.files[0]; if(!f)return;
+    const fd=new FormData(); fd.append('file',f);
+    const btn=e.target.parentElement; btn.innerHTML='<span class="spinner"></span> Uploading…';
+    try{ const r=await api('/resumes/upload',{method:'POST',body:fd}); toast('Resume uploaded & parsed: '+r.skills.length+' skills detected'); loadResume(); }
+    catch(err){ toast(err.message,true); loadResume(); }
+  };
+}
+
+/* ---------- SETTINGS ---------- */
+async function loadSettings(){
+  const s=await api('/settings');
+  $('#content').innerHTML = `
+    <div class="set-grid">
+      <div class="set-card"><h3>Job search preferences</h3><div class="sub">What kinds of jobs should we look for.</div>
+        <div class="field"><label>Target job titles (comma-separated)</label><input id="sTitles" value="${esc((s.target_titles||[]).join(', '))}"></div>
+        <div class="field"><label>Preferred locations (comma-separated)</label><input id="sLocs" value="${esc((s.target_locations||[]).join(', '))}"></div>
+        <div class="field-row">
+          <div class="field"><label>Employment type</label><select id="sEmp"><option ${s.employment_type==='full-time'?'selected':''}>full-time</option><option ${s.employment_type==='contract'?'selected':''}>contract</option></select></div>
+          <div class="field"><label>Seniority</label><input id="sSen" value="${esc(s.seniority||'')}" placeholder="e.g. Mid-Senior"></div>
+        </div>
+        <div class="field"><label>Minimum salary (USD)</label><input id="sSal" type="number" value="${s.min_salary||0}"></div>
+        <div style="display:flex;gap:16px;font-size:13px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sRemote" ${s.remote_ok?'checked':''} style="accent-color:var(--purple)"> Remote</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sHybrid" ${s.hybrid_ok?'checked':''} style="accent-color:var(--purple)"> Hybrid</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sOnsite" ${s.onsite_ok?'checked':''} style="accent-color:var(--purple)"> On-site</label>
+        </div>
+      </div>
+      <div class="set-card"><h3>Automation &amp; limits</h3><div class="sub">Keep applications safe and human-controlled.</div>
+        <div class="field"><label>Automation mode</label><select id="sMode"><option value="search" ${s.automation_mode==='search'?'selected':''}>Search Only</option><option value="review" ${s.automation_mode==='review'?'selected':''}>Review Before Apply</option><option value="auto" ${s.automation_mode==='auto'?'selected':''}>Auto-Apply</option></select></div>
+        <div class="field"><label>Daily application limit</label><div class="range-row"><input type="range" min="1" max="30" value="${s.daily_application_limit}" id="sDaily"><span class="range-val" id="sDailyV">${s.daily_application_limit}</span></div></div>
+        <div class="field"><label>Minimum match score</label><div class="range-row"><input type="range" min="50" max="95" value="${s.min_match_score}" id="sMinMatch"><span class="range-val" id="sMinMatchV">${s.min_match_score}%</span></div></div>
+        <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sApprove" ${s.approval_required?'checked':''} style="accent-color:var(--purple)"> Require my approval before each application</label></div>
+        <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sUncertain" ${s.stop_on_uncertain?'checked':''} style="accent-color:var(--purple)"> Stop on uncertain submission</label></div>
+      </div>
+      <div class="set-card" style="grid-column:1/-1"><h3>Work authorization</h3><div class="sub">Used ONLY to evaluate job eligibility. We never infer immigration status from your resume.</div>
+        <div class="field-row">
+          <div class="field"><label>Current authorization</label><select id="sAuth"><option value="">Prefer not to say</option><option ${s.work_authorization==='US Citizen / Permanent Resident'?'selected':''}>US Citizen / Permanent Resident</option><option ${s.work_authorization==='H-1B'?'selected':''}>H-1B</option><option ${s.work_authorization==='OPT / STEM OPT'?'selected':''}>OPT / STEM OPT</option><option ${s.work_authorization==='Other visa'?'selected':''}>Other visa</option></select></div>
+          <div class="field"><label>Authorization expiration (if any)</label><input id="sAuthExp" value="${esc(s.auth_expiration||'')}" placeholder="YYYY-MM-DD"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Sponsorship required?</label><select id="sSponsor"><option value="false" ${!s.sponsorship_required?'selected':''}>No</option><option value="true" ${s.sponsorship_required?'selected':''}>Yes</option></select></div>
+          <div class="field"><label>Relocation</label><select id="sReloc"><option value="">—</option><option ${s.relocation==='Open to relocation'?'selected':''}>Open to relocation</option><option ${s.relocation==='Not relocating'?'selected':''}>Not relocating</option><option ${s.relocation==='Remote only'?'selected':''}>Remote only</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px"><button class="btn btn-primary" id="saveBtn">Save settings</button></div>`;
+  $('#sDaily').oninput=e=>$('#sDailyV').textContent=e.target.value;
+  $('#sMinMatch').oninput=e=>$('#sMinMatchV').textContent=e.target.value+'%';
+  $('#saveBtn').onclick=async()=>{ const btn=$('#saveBtn'); btn.innerHTML='<span class="spinner"></span> Saving…'; btn.disabled=true;
+    try{ const body={target_titles:$('#sTitles').value.split(',').map(x=>x.trim()).filter(Boolean), target_locations:$('#sLocs').value.split(',').map(x=>x.trim()).filter(Boolean),
+      employment_type:$('#sEmp').value, seniority:$('#sSen').value||null, min_salary:+$('#sSal').value,
+      remote_ok:$('#sRemote').checked, hybrid_ok:$('#sHybrid').checked, onsite_ok:$('#sOnsite').checked,
+      automation_mode:$('#sMode').value, daily_application_limit:+$('#sDaily').value, min_match_score:+$('#sMinMatch').value,
+      approval_required:$('#sApprove').checked, stop_on_uncertain:$('#sUncertain').checked,
+      work_authorization:$('#sAuth').value||null, auth_expiration:$('#sAuthExp').value||null,
+      sponsorship_required:$('#sSponsor').value==='true', relocation:$('#sReloc').value||null};
+      await api('/settings',{method:'PUT',body:JSON.stringify(body)}); toast('Settings saved'); }
+    catch(e){toast(e.message,true);}
+    btn.textContent='Save settings'; btn.disabled=false;
+  };
+}
+window.go=go;
+
+/* ---------- BOOT ---------- */
+if(TOKEN){ renderApp(); } else { renderAuth(); }
+</script>
+</body>
+</html>

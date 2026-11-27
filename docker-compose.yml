@@ -1,0 +1,59 @@
+# Full local stack: backend (+ in-process scheduler) + PostgreSQL + Redis.
+# For the simplest local run, `docker compose up` is enough; the backend falls
+# back to SQLite if DATABASE_URL is unset, so postgres is optional.
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      - PORT=8000
+      - DATABASE_URL=postgresql+psycopg2://shivs:shivs@postgres:5432/shivs
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - uploads:/app/backend/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    # Container-level healthcheck: compose reports the backend as healthy only
+    # once /health responds, so `depends_on: { condition: service_healthy }`
+    # works for any service that waits on the backend.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${PORT:-8000}/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shivs
+      POSTGRES_PASSWORD: shivs
+      POSTGRES_DB: shivs
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shivs"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # Healthcheck so dependents can wait on a ready Redis, not just a started one.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  pgdata:
